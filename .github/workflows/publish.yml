@@ -1,0 +1,22 @@
+# Publishes YTGrab.exe as a GitHub Release whenever VERSION changes on main.
+# The app's self-updater reads releases/latest from this repo.
+name: Publish release
+on:
+  push:
+    branches: [main]
+    paths: [VERSION]
+  workflow_dispatch:
+permissions:
+  contents: write
+jobs:
+  release:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - name: Create release
+        env:
+          GH_TOKEN: ${{ github.token }}
+        run: |
+          v="v$(tr -d ' \r\n' < VERSION)"
+          if gh release view "$v" >/dev/null 2>&1; then echo "$v already published"; exit 0; fi
+          gh release create "$v" YTGrab.exe --title "YTGrab ${v#v}" --notes-file NOTES.md --target "$GITHUB_SHA"
